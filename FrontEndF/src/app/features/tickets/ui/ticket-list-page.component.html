@@ -1,0 +1,138 @@
+<main class="workspace">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Gestion des tickets</p>
+      <h1>Liste des tickets</h1>
+      <p>Vue complete des tickets avec filtres rapides par source et acces direct au suivi.</p>
+    </div>
+    <div class="hero-actions">
+      @if (canCreateTicket()) {
+        <a routerLink="/tickets/add" class="primary-link">Creer un ticket</a>
+      }
+      <button type="button" class="secondary" (click)="openArchivedTickets()">Tickets archives</button>
+      <button type="button" class="secondary" (click)="openTrackingBoard()">Suivi tickets</button>
+      <button type="button" class="secondary" (click)="refresh()">Actualiser</button>
+    </div>
+  </section>
+
+  <section class="quick-filters">
+    <span>Sources:</span>
+    <button type="button" [class.active]="sourceFilter() === ''" (click)="quickSource('')">Toutes</button>
+    <button type="button" [class.active]="sourceFilter() === 'ZABBIX'" (click)="quickSource('ZABBIX')">Zabbix</button>
+    <button type="button" [class.active]="sourceFilter() === 'SNMP'" (click)="quickSource('SNMP')">SNMP</button>
+    <button type="button" [class.active]="sourceFilter() === 'CAMERA'" (click)="quickSource('CAMERA')">Camera</button>
+  </section>
+
+  <section class="filters">
+    <label>
+      <span>Statut</span>
+      <select [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event); refresh()">
+        <option value="">Tous</option>
+        @for (status of statusOptions; track status) {
+          <option [value]="status">{{ status }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      <span>Priorite</span>
+      <select [ngModel]="priorityFilter()" (ngModelChange)="priorityFilter.set($event); refresh()">
+        <option value="">Toutes</option>
+        @for (priority of priorityOptions; track priority) {
+          <option [value]="priority">{{ priority }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      <span>Source</span>
+      <select [ngModel]="sourceFilter()" (ngModelChange)="sourceFilter.set($event); refresh()">
+        <option value="">Toutes</option>
+        @for (source of sourceOptions; track source) {
+          <option [value]="source">{{ source }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      <span>Affichage</span>
+      <select [ngModel]="archivedFilter()" (ngModelChange)="archivedFilter.set($event); refresh()">
+        <option value="active">Tickets actifs</option>
+        <option value="archived">Tickets archives</option>
+        <option value="all">Tous</option>
+      </select>
+    </label>
+  </section>
+
+  @if (errorMessage(); as message) {
+    <section class="error-banner">{{ message }}</section>
+  }
+
+  <section class="panel">
+    <header class="panel-header">
+      <div>
+        <h2>Tickets</h2>
+        <small>{{ tickets().length }} ticket{{ tickets().length > 1 ? 's' : '' }} affiche(s)</small>
+      </div>
+    </header>
+
+    @if (isLoading()) {
+      <p class="empty">Chargement des tickets...</p>
+    } @else if (!tickets().length) {
+      <p class="empty">Aucun ticket ne correspond aux filtres.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Titre</th>
+              <th>Statut</th>
+              <th>Priorite</th>
+              <th>Source</th>
+              <th>Assigne a</th>
+              <th>Cree par</th>
+              <th>Date creation</th>
+              <th>Dernier changement</th>
+              <th>Date resolution</th>
+              <th>Date validation</th>
+              <th>Date archivage</th>
+              @if (canManageArchive()) {
+                <th>Actions</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (ticket of tickets(); track ticket.id) {
+              <tr (click)="openTicket(ticket)">
+                <td>#{{ ticket.id }}</td>
+                <td>{{ ticket.title ?? 'Sans titre' }}</td>
+                <td><span class="badge">{{ ticket.status ?? 'UNKNOWN' }}</span></td>
+                <td>{{ ticket.priority ?? 'N/A' }}</td>
+                <td>{{ ticket.monitoringSource ?? (ticket.externalProblem ? 'EXTERNAL' : 'MANUAL') }}</td>
+                <td>{{ ticket.assignedTo?.username ?? 'Non assigne' }}</td>
+                <td>{{ ticket.createdBy?.username ?? 'Inconnu' }}</td>
+                <td>{{ ticket.creationDate ? (ticket.creationDate | date: 'short') : 'N/A' }}</td>
+                <td>{{ ticket.statusChangedAt ? (ticket.statusChangedAt | date: 'short') : 'N/A' }}</td>
+                <td>{{ ticket.resolvedAt ? (ticket.resolvedAt | date: 'short') : 'N/A' }}</td>
+                <td>{{ ticket.validatedAt ? (ticket.validatedAt | date: 'short') : 'N/A' }}</td>
+                <td>{{ ticket.archivedAt ? (ticket.archivedAt | date: 'short') : 'N/A' }}</td>
+                @if (canManageArchive()) {
+                  <td>
+                    @if (ticket.archived) {
+                      <button type="button" class="row-action" (click)="unarchive(ticket, $event)">Desarchiver</button>
+                    } @else if (canArchiveFromStatus(ticket)) {
+                      <button type="button" class="row-action" (click)="archive(ticket, $event)">Archiver</button>
+                    } @else {
+                      <span class="muted">-</span>
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</main>

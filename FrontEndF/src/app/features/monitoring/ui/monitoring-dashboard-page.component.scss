@@ -1,0 +1,68 @@
+:host {
+  display: block;
+  color: #0f172a;
+}
+
+.dashboard {
+  display: grid;
+  gap: 0.95rem;
+  margin: 0;
+  max-width: 100%;
+  width: 100%;
+  padding: 1.6rem 1.1rem 2.4rem;
+}
+
+.overview-grid {
+  display: grid;
+  gap: 0.95rem;
+  grid-template-columns: 1.1fr 1fr;
+}
+
+.error-banner {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 16px;
+  color: #b91c1c;
+  font-size: 0.84rem;
+  padding: 0.7rem 0.85rem;
+}
+
+.realtime-banner {
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #dce4f2;
+  border-radius: 14px;
+  color: #334155;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.6rem 0.8rem;
+}
+
+.ws-state {
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.18rem 0.55rem;
+}
+
+.ws-connected {
+  background: rgba(16, 185, 129, 0.2);
+  color: #065f46;
+}
+
+.ws-reconnecting {
+  background: rgba(245, 158, 11, 0.2);
+  color: #92400e;
+}
+
+.ws-disconnected {
+  background: rgba(239, 68, 68, 0.2);
+  color: #991b1b;
+}
+
+@media (max-width: 1050px) {
+  .overview-grid {
+    grid-template-columns: 1fr;
+  }
+}
